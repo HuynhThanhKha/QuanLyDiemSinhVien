@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -99,5 +100,4 @@ plt.close(fig)
 
 # 8. Thong tin nguoi tao
 st.divider()
-st.caption("Người tạo: Huynh Thanh Kha | MSSV: 052206009824
-")
+st.caption("Người tạo: Huynh Thanh Kha | MSSV: 052206009824")
