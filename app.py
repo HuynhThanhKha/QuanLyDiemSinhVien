@@ -109,5 +109,6 @@ plt.tight_layout()
 plt.show()
 
 # 6. THONG TIN NGUOI TAO APP
+
 st.divider()
 st.caption("Người tạo ứng dụng: [HuynhThanhKha] | MSSV: [052206009824]")
