@@ -1,103 +1,113 @@
+# QUAN LY DIEM SINH VIEN - STREAMLIT
 
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# 1. Tao du lieu sinh vien
+# 1. TẠO DATAFRAME CHỨA THÔNG TIN 10 SINH VIÊN
+
+import pandas as pd
+
 data = {
     "Ho_va_ten": [
-        "Nguyen Van An", "Tran Thi Binh",
-        "Le Van Cuong", "Pham Thi Dung",
-        "Hoang Van Ha", "Vo Thi Lan",
-        "Dang Van Minh", "Bui Van Nam",
-        "Do Thi Phuc", "Nguyen Van Tuan"
+        "Nguyen Van An",
+        "Tran Thi Binh",
+        "Le Van Cuong",
+        "Pham Thi Dung",
+        "Hoang Van Ha",
+        "Vo Thi Lan",
+        "Dang Van Minh",
+        "Bui Van Nam",
+        "Do Thi Phuc",
+        "Nguyen Van Tuan"
     ],
     "Chuyen_can": [9, 8, 7, 10, 8, 7, 9, 6, 8, 10],
     "Giua_ky": [8, 7, 6, 9, 8, 6, 9, 5, 7, 9],
     "Cuoi_ky": [9, 8, 7, 9, 8, 7, 10, 6, 8, 10]
 }
 
+# Tạo DataFrame
 df = pd.DataFrame(data)
 
-# 2. Tinh diem tong ket
-df["Tong_ket"] = (
-    df["Chuyen_can"] * 0.2
-    + df["Giua_ky"] * 0.3
-    + df["Cuoi_ky"] * 0.5
-).round(2)
+# Hiển thị bảng dữ liệu
+print("BANG DU LIEU DIEM CUA 10 SINH VIEN:")
+print(df.to_string(index=False))
 
-# 3. Xep loai sinh vien
+# 2. TINH DIEM TONG KET
+
+df["Tong_ket"] = (
+    0.2 * df["Chuyen_can"]
+    + 0.3 * df["Giua_ky"]
+    + 0.5 * df["Cuoi_ky"]
+)
+
+# Hien thi bang du lieu co diem tong ket
+print("BANG DIEM TONG KET CUA 10 SINH VIEN:")
+print(df.to_string(index=False))
+
+# 3. XEP LOAI SINH VIEN
+
 def xep_loai(diem):
     if diem >= 8.5:
         return "Gioi"
-    elif diem >= 7:
+    elif diem >= 7.0:
         return "Kha"
-    elif diem >= 5:
+    elif diem >= 5.0:
         return "Trung binh"
     else:
         return "Yeu"
 
+# Them cot Xep_loai vao DataFrame
 df["Xep_loai"] = df["Tong_ket"].apply(xep_loai)
 
-# 4. Tieu de va bang diem
-st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
+# Hien thi bang diem va xep loai
+print("BANG DIEM VA XEP LOAI SINH VIEN:")
+print(df.to_string(index=False))
 
-bang = df.rename(columns={
-    "Ho_va_ten": "Họ và tên",
-    "Chuyen_can": "Chuyên cần",
-    "Giua_ky": "Giữa kỳ",
-    "Cuoi_ky": "Cuối kỳ",
-    "Tong_ket": "Tổng kết",
-    "Xep_loai": "Xếp loại"
-})
+# 4. THONG KE
 
-st.subheader("Bảng điểm 10 sinh viên")
-st.dataframe(bang, use_container_width=True)
+# 1. Tinh diem tong ket trung binh cua lop
+diem_trung_binh = df["Tong_ket"].mean()
+print("Diem tong ket trung binh cua lop:",
+      round(diem_trung_binh, 2))
 
-# 5. Thong ke
-st.subheader("Thống kê kết quả")
+# 2. Tim sinh vien co diem tong ket cao nhat
+diem_cao_nhat = df["Tong_ket"].max()
+print("\nSinh vien co diem tong ket cao nhat:")
+print(df.loc[df["Tong_ket"] == diem_cao_nhat,
+             ["Ho_va_ten", "Tong_ket"]])
 
-c1, c2, c3 = st.columns(3)
-c1.metric("Điểm trung bình", round(df["Tong_ket"].mean(), 2))
-c2.metric("Điểm cao nhất", df["Tong_ket"].max())
-c3.metric("Điểm thấp nhất", df["Tong_ket"].min())
+# 3. Tim sinh vien co diem tong ket thap nhat
+diem_thap_nhat = df["Tong_ket"].min()
+print("\nSinh vien co diem tong ket thap nhat:")
+print(df.loc[df["Tong_ket"] == diem_thap_nhat,
+             ["Ho_va_ten", "Tong_ket"]])
 
-st.write("Số sinh viên đạt:", int((df["Tong_ket"] >= 5).sum()))
+# 4. Dem so sinh vien dat (diem tong ket >= 5)
+so_sinh_vien_dat = (df["Tong_ket"] >= 5).sum()
+print("\nSo sinh vien dat:", so_sinh_vien_dat)
 
-st.write("Sinh viên điểm cao nhất:")
-st.write(df.loc[df["Tong_ket"].idxmax(), "Ho_va_ten"])
+# 5. TRUC QUAN HOA DIEM TONG KET
 
-st.write("Sinh viên điểm thấp nhất:")
-st.write(df.loc[df["Tong_ket"].idxmin(), "Ho_va_ten"])
+import matplotlib.pyplot as plt
 
-# 6. Chon sinh vien
-st.subheader("Tra cứu điểm sinh viên")
+ten = df["Ho_va_ten"]
+diem = df["Tong_ket"]
 
-ten = st.selectbox("Chọn sinh viên", df["Ho_va_ten"])
-sv = df[df["Ho_va_ten"] == ten].iloc[0]
+plt.figure(figsize=(12, 6))
+plt.bar(ten, diem, color="skyblue", edgecolor="black")
 
-st.write("Họ và tên:", sv["Ho_va_ten"])
-st.write("Điểm chuyên cần:", sv["Chuyen_can"])
-st.write("Điểm giữa kỳ:", sv["Giua_ky"])
-st.write("Điểm cuối kỳ:", sv["Cuoi_ky"])
-st.write("Điểm tổng kết:", sv["Tong_ket"])
-st.write("Xếp loại:", sv["Xep_loai"])
+plt.title("Bieu do diem tong ket cua 10 sinh vien")
+plt.xlabel("Ho va ten sinh vien")
+plt.ylabel("Diem tong ket")
 
-# 7. Bieu do cot
-st.subheader("Biểu đồ điểm tổng kết")
+# De ten sinh vien nam ngang
+plt.xticks(rotation=0, fontsize=8)
 
-fig, ax = plt.subplots(figsize=(10, 5))
-ax.bar(df["Ho_va_ten"], df["Tong_ket"])
-ax.set_title("Điểm tổng kết của 10 sinh viên")
-ax.set_xlabel("Họ và tên sinh viên")
-ax.set_ylabel("Điểm tổng kết")
-ax.set_ylim(0, 10)
-ax.tick_params(axis="x", labelrotation=45)
-
+plt.ylim(0, 10)
 plt.tight_layout()
-st.pyplot(fig)
-plt.close(fig)
+plt.show()
 
-# 8. Thong tin nguoi tao
+# 6. THONG TIN NGUOI TAO APP
 st.divider()
-st.caption("Người tạo: Huynh Thanh Kha | MSSV: 052206009824")
+st.caption("Người tạo ứng dụng: [HuynhThanhKha] | MSSV: [052206009824]")
